@@ -1,0 +1,158 @@
+
+QUIZ EVALUATION SYSTEM PROBLEM STATEMENT
+═══════════════════════════════════════════════════════════════════════════════
+
+MANUAL GRADING CHALLENGES
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 200+ Students × 20 MCQs = 4,000+ Individual Responses                        │
+│                                                                              │
+│ ❌ Time-Consuming (Hours/Days per exam)                                     │
+│ ❌ Error-Prone (Human calculation mistakes)                                 │
+│ ❌ No Analytics (Can't identify difficult questions)                        │
+│ ❌ No Patterns (Which questions need revision?)                              │
+│ ❌ Scalability Issues (Can't handle larger classes)                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+PROPOSED AUTOMATED SOLUTION
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│     INPUT CSVs        │    │   PROCESSING LAYER   │    │     OUTPUT FILES     │
+│                       │    │                      │    │                      │
+│ questions.csv         │───▶│ 1. Load & Parse Data │───▶│ report.csv           │
+│ QID,Marks,Penalty     │    │ 2. Score Responses   │    │ • Student Rankings   │
+│                       │    │ 3. Analyze Metrics   │    │ • Question Difficulty│
+│ answers.csv           │    │                      │    │ • Pass/Fail Stats    │
+│ QID,CorrectAnswer     │    │ 🎯 Strategy Pattern  │    │ • Revision Recs      │
+│                       │    │ 🔄 Polymorphism      │    │                      │
+│ responces.csv         │    │ 📊 Stream Analytics  │    │ Console Summary      │
+│ StudentID,QID,Resp    │    │                      │    │ • Top 5 Performers   │
+└──────────────────────┘    └──────────────────────┘    └──────────────────────┘
+
+DETAILED WORKFLOW
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. CSVLoader: Parse 3 files → MCQ Objects + Student Responses               │
+│ 2. Evaluator: Match responses → Calculate scores (Marks - Penalty)          │
+│ 3. ReportGenerator:                                                       │
+│    ├─ Student Section: ID, Score, %, Grade(A+/A/B/C/F), Status(PASS/FAIL)   │
+│    └─ Question Section: QID, %Correct, Difficulty(EASY/MEDIUM/HARD), Recs   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SAMPLE OUTPUT EXCERPT [from report.csv]
+┌─────────────────────┬──────────────┬─────────────────────────────┐
+│ STUDENT PERFORMANCE │              │ QUESTION DIFFICULTY         │
+├─────────────────────┼──────────────┼─────────────────────────────┤
+│ S045: 85 (68.5%) B  │ PASS         │ Q4: 45% HARD → REVISE       │
+│ S127: 82 (66.1%) B  │ PASS         │ Q7: 48% HARD → REVISE       │
+│ ...                 │              │ Q3: 72% EASY → GOOD         │
+└─────────────────────┴──────────────┴─────────────────────────────┘
+
+KEY BENEFITS
+✅ Instant grading (Seconds vs Hours)
+✅ Zero errors (Automated calculations)
+✅ Actionable insights (Revise Q4,Q7,Q14)
+✅ Scalable (1000s of students)
+✅ Comprehensive (Individual + Aggregate analysis)
+_________________________________________________________________________________________________________________________________
+
+Classes Flowchart
+
+
+┌─────────────────┐      ┌──────────────────┐
+│   QuizApp.java  │──────│  main()          │
+│                 │      │  showResults()   │
+└─────────┬───────┘      └──────────┬───────┘
+          │                         │
+          ▼                         ▼
+┌─────────────────┐      ┌──────────────────┐
+│ CSVLoader.java  │◄─────│ loadQuestions()  │
+│                 │      │ loadAnswers()    │
+│                 │      │ loadResponses()  │
+└─────────┬───────┘      └──────────┬───────┘
+          │                         │
+          ▼                         ▼
+┌─────────────────┐      ┌──────────────────┐
+│   MCQ.java      │◄─────│ isCorrect()      │
+│   Question.java │      │ getCorrectAnswer()│
+└─────────┬───────┘      └──────────┬───────┘
+          │                         │
+          ▼                         ▼
+┌─────────────────┐      ┌──────────────────┐
+│ Evaluator.java  │◄─────│ evaluate()        │
+└─────────┬───────┘      └──────────┬───────┘
+          │                         │
+          ▼                         ▼
+┌─────────────────┐      ┌──────────────────┐
+│ ReportGenerator │◄─────│ generateExcelCSV()│
+└─────────────────┘      └──────────────────┘
+         │
+         ▼
+📊 report.csv (OUTPUT)
+
+----------------------------------------------------------------------------------------------------------
+
+Execution Flowchart
+
+1. START: QuizApp.main()
+   ↓
+2. LOAD: CSVLoader (3 CSV files → Questions + Students)
+   ↓  
+3. CREATE: MCQ objects (Inheritance from Question)
+   ↓
+4. EVALUATE: Evaluator.evaluate() → Strategy Pattern
+   ↓
+5. ANALYZE: Question difficulty + Student scores
+   ↓
+6. OUTPUT: ReportGenerator → report.csv
+   ↓
+7. DISPLAY: Console top performers
+   ↓
+8. END
+
+----------------------------------------------------------------------------------------------------------
+
+Example OUTPUT
+
+QUIZ EVALUATION REPORT
+Generated: Mon Dec 16 2025
+
+STUDENT SCORES
+StudentID,Total Score,Percentage,Grade,Status
+========================================
+S045,85,68.5%,B,PASS
+S127,82,66.1%,B,PASS
+S089,79,63.7%,B,PASS
+S156,78,62.9%,B,PASS
+S023,76,61.3%,B,PASS
+... (195 more students)
+S199,32,25.8%,F,FAIL
+
+QUESTION DIFFICULTY ANALYSIS
+QID,Marks,Correct Ans,Resp Count,%Correct,Difficulty,Recommendation
+=====================================================
+Q1,4,A,200,65.0%,MEDIUM,GOOD
+Q2,3,Y,200,62.0%,MEDIUM,GOOD
+Q3,5,2,200,72.0%,EASY,GOOD
+Q4,2,C,200,45.0%,HARD,REVISE
+Q5,4,B,200,68.0%,MEDIUM,GOOD
+Q6,3,D,200,55.0%,MEDIUM,GOOD
+Q7,5,A,200,48.0%,HARD,REVISE
+Q8,4,C,200,70.0%,MEDIUM,GOOD
+Q9,3,X,200,52.0%,MEDIUM,GOOD
+Q10,6,3,200,58.0%,MEDIUM,GOOD
+Q11,4,B,200,67.0%,MEDIUM,GOOD
+Q12,3,Y,200,63.0%,MEDIUM,GOOD
+Q13,5,1,200,71.0%,EASY,GOOD
+Q14,2,D,200,49.0%,HARD,REVISE
+Q15,4,A,200,69.0%,MEDIUM,GOOD
+Q16,3,C,200,54.0%,MEDIUM,GOOD
+Q17,5,2,200,73.0%,EASY,GOOD
+Q18,4,B,200,66.0%,MEDIUM,GOOD
+Q19,3,Y,200,64.0%,MEDIUM,GOOD
+Q20,6,4,200,57.0%,MEDIUM,GOOD
+
+SUMMARY STATISTICS
+Total Questions: 20
+Total Students: 200
+Average Score: 58.3
+Pass Rate: 62%
+Questions to Revise: Q4, Q7, Q14 (3 questions)
+--------------------------------------------------------------------------------------------------------
